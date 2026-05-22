@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ETLV Anglais — Guide Complet DNL</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Lato:wght@300;400;700&family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --rose-pale: #fde8f0;
+      --rose-medium: #f7c5d8;
+      --violet-doux: #c084b8;
+      --violet-moyen: #9b59a0;
+      --violet-fonce: #6b2d7a;
+      --bordeaux: #7b1f45;
+      --bordeaux-fonce: #4a0e28;
+      --bordeaux-vif: #9e2b5a;
+      --or: #c49a6c;
+      --blanc: #fff8fc;
+      --texte: #2d0f1e;
+      --texte-doux: #5c2a3e;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Lato', sans-serif;
+      background: linear-gradient(135deg, #fde8f0 0%, #f3d0e7 20%, #e8c0e0 40%, #d4a0cc 60%, #c084b8 80%, #9b59a0 100%);
+      background-attachment: fixed;
+      color: var(--texte);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── Bruit de fond ── */
+    body::before {
+      content: '';
+      position: fixed; inset: 0; z-index: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+    }
+
+    /* ── Particules décoratives ── */
+    .petal {
+      position: fixed; border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,255,255,0.35) 0%, rgba(196,84,184,0.12) 100%);
+      animation: float linear infinite;
+      pointer-events: none; z-index: 0;
+    }
+    @keyframes float {
+      0%   { transform: translateY(110vh) rotate(0deg); opacity: 0; }
+      10%  { opacity: 1; }
+      90%  { opacity: 0.6; }
+      100% { transform: translateY(-10vh) rotate(720deg); opacity: 0; }
+    }
+
+    /* ── En-tête ── */
+    header {
+      position: relative; z-index: 10;
+      text-align: center;
+      padding: 70px 20px 50px;
+      background: linear-gradient(180deg, rgba(74,14,40,0.88) 0%, rgba(107,45,122,0.75) 60%, transparent 100%);
+    }
+    .crown { font-size: 2.8rem; margin-bottom: 10px; animation: pulse 3s ease-in-out infinite; }
+    @keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.08)} }
+
+    header h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2.2rem, 6vw, 4rem);
+      font-weight: 900;
+      color: var(--blanc);
+      text-shadow: 0 2px 20px rgba(74,14,40,0.6);
+      letter-spacing: 0.04em;
+      line-height: 1.15;
+    }
+    header h1 span {
+      background: linear-gradient(90deg, #f7c5d8, #e8a0d0, #c084b8);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    header p.subtitle {
+      margin-top: 14px;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 1.05rem; font-weight: 600;
+      color: rgba(255,220,240,0.92);
+      letter-spacing: 0.18em; text-transform: uppercase;
+    }
+
+    /* ── Navigation ── */
+    nav {
+      position: sticky; top: 0; z-index: 100;
+      background: linear-gradient(90deg, rgba(74,14,40,0.95), rgba(107,45,122,0.95));
+      backdrop-filter: blur(12px);
+      border-bottom: 2px solid rgba(196,154,108,0.4);
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 4px;
+      padding: 10px 16px;
+    }
+    nav a {
+      color: rgba(255,220,240,0.88);
+      text-decoration: none;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.72rem; font-weight: 600;
+      text-transform: uppercase; letter-spacing: 0.12em;
+      padding: 6px 12px; border-radius: 20px;
+      border: 1px solid rgba(196,154,108,0.3);
+      transition: all 0.25s;
+    }
+    nav a:hover {
+      background: rgba(196,154,108,0.25);
+      color: #fde8f0;
+      border-color: rgba(196,154,108,0.7);
+      transform: translateY(-1px);
+    }
+
+    /* ── Sections ── */
+    main { position: relative; z-index: 5; padding: 0 16px 80px; max-width: 1100px; margin: 0 auto; }
+
+    section {
+      margin-top: 60px;
+      background: linear-gradient(135deg, rgba(253,232,240,0.88) 0%, rgba(248,215,235,0.82) 100%);
+      backdrop-filter: blur(10px);
+      border-radius: 24px;
+      border: 1.5px solid rgba(196,132,184,0.4);
+      box-shadow: 0 8px 40px rgba(74,14,40,0.18), inset 0 1px 0 rgba(255,255,255,0.5);
+      padding: 40px 36px;
+      animation: fadeUp 0.6s ease both;
+    }
+    @keyframes fadeUp { from{opacity:0;transform:translateY(28px)} to{opacity:1;transform:translateY(0)} }
+
+    section h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.6rem, 4vw, 2.2rem);
+      font-weight: 700;
+      color: var(--bordeaux-fonce);
+      border-bottom: 3px solid;
+      border-image: linear-gradient(90deg, var(--bordeaux), var(--violet-fonce), var(--violet-doux)) 1;
+      padding-bottom: 12px; margin-bottom: 28px;
+      display: flex; align-items: center; gap: 12px;
+    }
+    section h2 .emoji { font-size: 1.8rem; }
+
+    section h3 {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 1.05rem; font-weight: 700;
+      color: var(--bordeaux-vif);
+      margin: 28px 0 12px;
+      padding-left: 12px;
+      border-left: 4px solid var(--violet-moyen);
+      text-transform: uppercase; letter-spacing: 0.08em;
+    }
+
+    /* ── Badge niveau ── */
+    .badge {
+      display: inline-block;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.65rem; font-weight: 700;
+      padding: 4px 10px; border-radius: 20px;
+      text-transform: uppercase; letter-spacing: 0.12em;
+      margin-left: 8px; vertical-align: middle;
+    }
+    .badge-1 { background: linear-gradient(90deg,#c084b8,#9b59a0); color: white; }
+    .badge-T { background: linear-gradient(90deg,#7b1f45,#4a0e28); color: #fde8f0; }
+    .badge-both { background: linear-gradient(90deg,#9b59a0,#7b1f45); color: white; }
+
+    /* ── Grille de notions ── */
+    .notions-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 18px; margin-top: 8px;
+    }
+
+    .notion-card {
+      background: linear-gradient(145deg, rgba(255,245,250,0.95), rgba(248,225,240,0.9));
+      border: 1.5px solid rgba(155,89,160,0.25);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 4px 18px rgba(74,14,40,0.1);
+      transition: transform 0.25s, box-shadow 0.25s;
+      position: relative; overflow: hidden;
+    }
+    .notion-card::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0; height: 4px;
+      background: linear-gradient(90deg, var(--bordeaux), var(--violet-fonce), var(--violet-doux));
+    }
+    .notion-card:hover { transform: translateY(-4px); box-shadow: 0 12px 30px rgba(74,14,40,0.2); }
+
+    .notion-card .term-en {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.15rem; font-weight: 700;
+      color: var(--bordeaux-fonce);
+    }
+    .notion-card .term-es {
+      font-family: 'Playfair Display', serif;
+      font-size: 1rem; font-style: italic;
+      color: var(--violet-fonce); margin-top: 2px;
+    }
+    .notion-card .def-en {
+      font-size: 0.88rem; color: var(--texte-doux);
+      margin-top: 10px; line-height: 1.6;
+      border-top: 1px dashed rgba(155,89,160,0.3);
+      padding-top: 8px;
+    }
+    .notion-card .def-es {
+      font-size: 0.84rem; color: #7b3a60;
+      margin-top: 6px; font-style: italic;
+      line-height: 1.55;
+    }
+    .notion-card .lang-label {
+      font-size: 0.62rem; font-weight: 700; letter-spacing: 0.1em;
+      text-transform: uppercase; color: var(--violet-doux);
+      margin-bottom: 3px;
+    }
+    .notion-card .level-tags { margin-top: 10px; }
+
+    /* ── Moyens mnémotechniques ── */
+    .mnemo-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 16px; margin-top: 8px;
+    }
+    .mnemo-card {
+      background: linear-gradient(135deg, rgba(74,14,40,0.07), rgba(107,45,122,0.1));
+      border: 1.5px solid rgba(155,89,160,0.35);
+      border-radius: 14px; padding: 18px;
+      position: relative;
+    }
+    .mnemo-card .icon { font-size: 1.8rem; margin-bottom: 8px; }
+    .mnemo-card .mnemo-term {
+      font-family: 'Playfair Display', serif;
+      font-size: 1rem; font-weight: 700; color: var(--bordeaux-fonce);
+    }
+    .mnemo-card .mnemo-trick {
+      font-size: 0.87rem; color: var(--texte-doux);
+      margin-top: 8px; line-height: 1.6;
+      background: rgba(255,255,255,0.55);
+      border-radius: 8px; padding: 8px 10px;
+    }
+    .mnemo-card .mnemo-trick strong { color: var(--bordeaux-vif); }
+
+    /* ── Programme différencié ── */
+    .programme-tabs {
+      display: flex; gap: 12px; margin-bottom: 24px; flex-wrap: wrap;
+    }
+    .tab-btn {
+      padding: 10px 24px; border-radius: 30px; border: none; cursor: pointer;
+      font-family: 'Montserrat', sans-serif; font-size: 0.85rem; font-weight: 700;
+      letter-spacing: 0.08em; text-transform: uppercase;
+      transition: all 0.25s;
+    }
+    .tab-btn.active-1 {
+      background: linear-gradient(90deg,#c084b8,#9b59a0); color: white;
+      box-shadow: 0 4px 14px rgba(155,89,160,0.4);
+    }
+    .tab-btn.active-T {
+      background: linear-gradient(90deg,#7b1f45,#4a0e28); color: #fde8f0;
+      box-shadow: 0 4px 14px rgba(74,14,40,0.4);
+    }
+    .tab-btn:not(.active-1):not(.active-T) {
+      background: rgba(255,255,255,0.5); color: var(--texte-doux);
+      border: 1.5px solid rgba(155,89,160,0.3);
+    }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; animation: fadeUp 0.4s ease; }
+
+    .programme-list {
+      list-style: none; display: flex; flex-direction: column; gap: 12px;
+    }
+    .programme-list li {
+      background: rgba(255,255,255,0.55);
+      border-radius: 12px; padding: 14px 18px;
+      border-left: 5px solid var(--violet-moyen);
+      font-size: 0.9rem; line-height: 1.6;
+      box-shadow: 0 2px 10px rgba(74,14,40,0.07);
+    }
+    .programme-list li.term-item { border-left-color: var(--bordeaux); }
+    .programme-list li strong { color: var(--bordeaux-fonce); }
+    .programme-list li em { color: var(--violet-fonce); }
+
+    /* ── Tableau vocabulaire ── */
+    .vocab-table {
+      width: 100%; border-collapse: separate; border-spacing: 0;
+      border-radius: 14px; overflow: hidden;
+      box-shadow: 0 4px 20px rgba(74,14,40,0.12);
+      margin-top: 8px;
+    }
+    .vocab-table thead tr {
+      background: linear-gradient(90deg, var(--bordeaux-fonce), var(--violet-fonce));
+      color: #fde8f0;
+    }
+    .vocab-table th {
+      padding: 13px 16px;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.78rem; font-weight: 700;
+      letter-spacing: 0.12em; text-transform: uppercase;
+      text-align: left;
+    }
+    .vocab-table td {
+      padding: 11px 16px;
+      font-size: 0.88rem; line-height: 1.5;
+      border-bottom: 1px solid rgba(196,132,184,0.2);
+    }
+    .vocab-table tr:last-child td { border-bottom: none; }
+    .vocab-table tbody tr:nth-child(even) { background: rgba(192,132,184,0.1); }
+    .vocab-table tbody tr:nth-child(odd)  { background: rgba(255,255,255,0.55); }
+    .vocab-table tbody tr:hover { background: rgba(196,132,184,0.22); }
+    .vocab-table td:first-child { font-weight: 700; color: var(--bordeaux-fonce); }
+    .vocab-table td:nth-child(2) { font-style: italic; color: var(--violet-fonce); }
+
+    /* ── Phrase clé ETLV ── */
+    .etlv-phrase {
+      background: linear-gradient(135deg, rgba(74,14,40,0.12), rgba(107,45,122,0.15));
+      border-radius: 14px; padding: 18px 22px;
+      margin-top: 14px;
+      border: 1.5px solid rgba(155,89,160,0.3);
+    }
+    .etlv-phrase .ph-label {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.68rem; font-weight: 700; letter-spacing: 0.14em;
+      text-transform: uppercase; color: var(--violet-doux); margin-bottom: 6px;
+    }
+    .etlv-phrase p {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.05rem; font-style: italic; line-height: 1.7;
+      color: var(--bordeaux-fonce);
+    }
+
+    /* ── Footer ── */
+    footer {
+      text-align: center; padding: 40px 20px;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.75rem; letter-spacing: 0.12em;
+      color: rgba(74,14,40,0.55); position: relative; z-index: 5;
+    }
+
+    /* ── Responsive ── */
+    @media(max-width: 640px) {
+      section { padding: 28px 18px; }
+      .notions-grid, .mnemo-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Particules flottantes -->
+<script>
+  for(let i=0;i<18;i++){
+    const d=document.createElement('div');
+    d.className='petal';
+    const s=Math.random()*60+20;
+    d.style.cssText=`width:${s}px;height:${s}px;left:${Math.random()*100}vw;animation-duration:${Math.random()*20+14}s;animation-delay:${Math.random()*18}s;opacity:0`;
+    document.body.appendChild(d);
+  }
+</script>
+
+<!-- ════════════════════════════════════════════ EN-TÊTE -->
+<header>
+  <div class="crown">🌸</div>
+  <h1>ETLV Anglais<br/><span>Guide Complet DNL</span></h1>
+  <p class="subtitle">Notions · Définitions EN/ES · Programme 1ère &amp; Terminale · Mnémotechniques</p>
+</header>
+
+<!-- ════════════════════════════════════════════ NAVIGATION -->
+<nav>
+  <a href="#notions">Notions</a>
+  <a href="#vocab">Vocabulaire</a>
+  <a href="#definitions">Définitions EN/ES</a>
+  <a href="#programme">Programme</a>
+  <a href="#mnemo">Mnémotechniques</a>
+  <a href="#etlv">Pratique ETLV</a>
+</nav>
+
+<main>
+
+<!-- ════════════════════════════════════════════ NOTIONS CLÉS -->
+<section id="notions">
+  <h2><span class="emoji">📚</span> Notions Clés — Key Concepts</h2>
+
+  <div class="notions-grid">
+
+    <!-- 1 -->
+    <div class="notion-card">
+      <div class="lang-label">English → Español</div>
+      <div class="term-en">Globalisation</div>
+      <div class="term-es">Globalización</div>
+      <div class="def-en"><strong>EN:</strong> The process by which businesses, cultures and governments become interconnected on a worldwide scale through trade, communication and migration.</div>
+      <div class="def-es"><strong>ES:</strong> Proceso por el cual las empresas, culturas y gobiernos se interconectan a escala mundial mediante el comercio, la comunicación y la migración.</div>
+      <div class="level-tags"><span class="badge badge-both">1ère &amp; T</span></div>
+    </div>
+
+    <!-- 2 -->
+    <div class="notion-card">
+      <div class="lang-label">English → Español</div>
+      <div class="term-en">Democracy</div>
+      <div class="term-es">Democracia</div>
+      <div class="def-en"><strong>EN:</strong> A system of government in which power is vested in the people, who rule either directly or through freely elected representatives.</div>
+      <div class="def-es"><strong>ES:</strong> Sistema de gobierno en el que el poder reside en el pueblo, que gobierna directamente o a través de representantes elegidos libremente.</div>
+      <div class="level-tags"><span class="badge badge-both">1ère &amp; T</span></div>
+    </div>
+
+    <!-- 3 -->
+    <div class="notion-card">
+      <div class="lang-label">English → Español</div>
+      <div class="term-en">Sustainable Development</div>
+      <div class="term-es">Desarrollo Sostenible</div>
+      <div class="def-en"><strong>EN:</strong> Development that meets the needs of the present without compromising the ability of future generations to meet their own needs (Brundtland, 1987).</div>
+      <div class="def-es"><strong>ES:</strong> Desarrollo que satisface las necesidades del presente sin comprometer la capacidad de las generaciones futuras de satisfacer las suyas propias.</div>
+      <div class="level-tags"><span class="badge badge-both">1ère &amp; T</span></div>
+    </div>
+
+    <!-- 4 -->
+    <div class="notion-card">
+      <div class="lang-label">English → Español</div>
+      <div class="term-en">Supply &amp; Demand</div>
+      <div class="term-es">Oferta y Demanda</div>
+      <div class="def-en"><strong>EN:</strong> The economic model describing how the price of a good is determined by the quantity producers are willing to supply versus the quantity consumers wish to purchase.</div>
+      <div class="def-es"><strong>ES:</strong> Modelo económico que describe cómo el precio de un bien está determinado por la cantidad que los productores desean ofrecer frente a la que los consumidores desean comprar.</div>
+      <div class="level-tags"><span class="badge badge-1">1ère</span></div>
+    </div>
+
+    <!-- 5 -->
+    <div class="notion-card">
+      <div class="lang-label">English → Español</div>
+      <div class="term-en">Sovereignty</div>
+      <div class="term-es">Soberanía</div>
+      <div class="def-en"><strong>EN:</strong> The full right and power of a governing body to govern itself without any interference from outside sources or bodies.</div>
+      <div class="def-es"><strong>ES:</strong> El pleno derecho y poder de un cuerpo gobernante de gobernarse a sí mismo sin interferencias externas.</div>
+      <div class="level-tags"><span class="badge badge-T">Terminale</span></div>
+    </div>
+
+    <!-- 6 -->
+    <div class="notion-card">
+      <div class="lang-label">English → Español</div>
+      <div class="term-en">Inequality</div>
+      <div class="term-es">Desigualdad</div>
+      <div class="def-en"><strong>EN:</strong> The state of not being equal, especially in status, rights, and opportunities between individuals or groups within society.</div>
+      <div class="def-es"><strong>ES:</strong> El estado de no ser igual, especialmente en cuanto a estatus, derechos y oportunidades entre individuos o grupos dentro de la sociedad.</div>
+      <div class="level-tags"><span class="badge badge-both">1ère &amp; T</span></div>
+    </div>
+
+    <!-- 7 -->
+    <div class="notion-card">
+      <div class="lang-label">English → Español</div>
+      <div class="term-en">Entrepreneurship</div>
+      <div class="term-es">Emprendimiento</div>
+      <div class="def-en"><strong>EN:</strong> The activity of setting up a business or businesses, taking on financial risks in the hope of profit while innovating and creating value.</div>
+      <div class="def-es"><strong>ES:</strong> La actividad de crear una empresa asumiendo riesgos financieros con la esperanza de obtener beneficios, innovando y creando valor.</div>
+      <div class="level-tags"><span class="badge badge-1">1ère</span></div>
+    </div>
+
+    <!-- 8 -->
+    <div class="notion-card">
+      <div class="lang-label">English → Español</div>
+      <div class="term-en">Human Rights</div>
+      <div class="term-es">Derechos Humanos</div>
+      <div class="def-en"><strong>EN:</strong> Rights inherent to all human beings, regardless of race, sex, nationality, ethnicity, language, religion, or any other status (UDHR, 1948).</div>
+      <div class="def-es"><strong>ES:</strong> Derechos inherentes a todos los seres humanos, independientemente de su raza, sexo, nacionalidad, etnia, lengua, religión o cualquier otro estatus (DUDH, 1948).</div>
+      <div class="level-tags"><span class="badge badge-both">1ère &amp; T</span></div>
+    </div>
+
+    <!-- 9 -->
+    <div class="notion-card">
+      <div class="lang-label">English → Español</div>
+      <div class="term-en">Migration</div>
+      <div class="term-es">Migración</div>
+      <div class="def-en"><strong>EN:</strong> The movement of people from one place to another with the intention of settling, permanently or temporarily, in the new location.</div>
+      <div class="def-es"><strong>ES:</strong> El movimiento de personas de un lugar a otro con la intención de establecerse, permanente o temporalmente, en la nueva ubicación.</div>
+      <div class="level-tags"><span class="badge badge-both">1ère &amp; T</span></div>
+    </div>
+
+    <!-- 10 -->
+    <div class="notion-card">
+      <div class="lang-label">English → Español</div>
+      <div class="term-en">Climate Change</div>
+      <div class="term-es">Cambio Climático</div>
+      <div class="def-en"><strong>EN:</strong> Long-term shifts in global temperatures and weather patterns, largely caused by human activities, especially the burning of fossil fuels since the Industrial Revolution.</div>
+      <div class="def-es"><strong>ES:</strong> Cambios a largo plazo en las temperaturas y patrones climáticos globales, causados en gran medida por actividades humanas, especialmente la quema de combustibles fósiles.</div>
+      <div class="level-tags"><span class="badge badge-both">1ère &amp; T</span></div>
+    </div>
+
+    <!-- 11 -->
+    <div class="notion-card">
+      <div class="lang-label">English → Español</div>
+      <div class="term-en">Inflation</div>
+      <div class="term-es">Inflación</div>
+      <div class="def-en"><strong>EN:</strong> A general increase in prices and fall in the purchasing value of money, measured by indices such as the CPI (Consumer Price Index).</div>
+      <div class="def-es"><strong>ES:</strong> Un aumento general de los precios y la caída del poder adquisitivo del dinero, medido por índices como el IPC (Índice de Precios al Consumidor).</div>
+      <div class="level-tags"><span class="badge badge-T">Terminale</span></div>
+    </div>
+
+    <!-- 12 -->
+    <div class="notion-card">
+      <div class="lang-label">English → Español</div>
+      <div class="term-en">Civil Society</div>
+      <div class="term-es">Sociedad Civil</div>
+      <div class="def-en"><strong>EN:</strong> The aggregate of non-governmental organizations and institutions that manifest the interests and will of citizens; the third sector between State and market.</div>
+      <div class="def-es"><strong>ES:</strong> El conjunto de organizaciones e instituciones no gubernamentales que manifiestan los intereses de los ciudadanos; el tercer sector entre el Estado y el mercado.</div>
+      <div class="level-tags"><span class="badge badge-T">Terminale</span></div>
+    </div>
+
+  </div><!-- /notions-grid -->
+</section>
+
+<!-- ════════════════════════════════════════════ VOCABULAIRE ESSENTIEL -->
+<section id="vocab">
+  <h2><span class="emoji">🔤</span> Vocabulaire Essentiel ETLV</h2>
+
+  <h3>Economics &amp; Society / Economía y Sociedad</h3>
+  <table class="vocab-table">
+    <thead>
+      <tr>
+        <th>English</th>
+        <th>Español</th>
+        <th>Français</th>
+        <th>Niveau</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>Trade</td><td>Comercio</td><td>Commerce</td><td><span class="badge badge-1">1ère</span></td></tr>
+      <tr><td>Market economy</td><td>Economía de mercado</td><td>Économie de marché</td><td><span class="badge badge-1">1ère</span></td></tr>
+      <tr><td>GDP (Gross Domestic Product)</td><td>PIB (Producto Interior Bruto)</td><td>PIB</td><td><span class="badge badge-both">1ère &amp; T</span></td></tr>
+      <tr><td>Unemployment rate</td><td>Tasa de desempleo</td><td>Taux de chômage</td><td><span class="badge badge-1">1ère</span></td></tr>
+      <tr><td>Public spending</td><td>Gasto público</td><td>Dépenses publiques</td><td><span class="badge badge-T">Terminale</span></td></tr>
+      <tr><td>Fiscal policy</td><td>Política fiscal</td><td>Politique fiscale</td><td><span class="badge badge-T">Terminale</span></td></tr>
+      <tr><td>Interest rate</td><td>Tipo de interés</td><td>Taux d'intérêt</td><td><span class="badge badge-T">Terminale</span></td></tr>
+      <tr><td>Welfare state</td><td>Estado de bienestar</td><td>État-providence</td><td><span class="badge badge-both">1ère &amp; T</span></td></tr>
+      <tr><td>Stakeholders</td><td>Partes interesadas</td><td>Parties prenantes</td><td><span class="badge badge-both">1ère &amp; T</span></td></tr>
+      <tr><td>Outsourcing</td><td>Externalización</td><td>Externalisation</td><td><span class="badge badge-T">Terminale</span></td></tr>
+    </tbody>
+  </table>
+
+  <h3>Politics &amp; Citizenship / Política y Ciudadanía</h3>
+  <table class="vocab-table">
+    <thead>
+      <tr>
+        <th>English</th>
+        <th>Español</th>
+        <th>Français</th>
+        <th>Niveau</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>Suffrage</td><td>Sufragio</td><td>Suffrage</td><td><span class="badge badge-1">1ère</span></td></tr>
+      <tr><td>Lobbying</td><td>Cabildeo / Lobby</td><td>Lobbying</td><td><span class="badge badge-T">Terminale</span></td></tr>
+      <tr><td>Rule of law</td><td>Estado de derecho</td><td>État de droit</td><td><span class="badge badge-both">1ère &amp; T</span></td></tr>
+      <tr><td>Referendum</td><td>Referéndum</td><td>Référendum</td><td><span class="badge badge-both">1ère &amp; T</span></td></tr>
+      <tr><td>Amendment</td><td>Enmienda</td><td>Amendement</td><td><span class="badge badge-T">Terminale</span></td></tr>
+      <tr><td>Checks and balances</td><td>Separación de poderes</td><td>Séparation des pouvoirs</td><td><span class="badge badge-T">Terminale</span></td></tr>
+      <tr><td>Citizenship</td><td>Ciudadanía</td><td>Citoyenneté</td><td><span class="badge badge-1">1ère</span></td></tr>
+      <tr><td>Manifesto</td><td>Manifiesto</td><td>Manifeste</td><td><span class="badge badge-1">1ère</span></td></tr>
+    </tbody>
+  </table>
+
+  <h3>Environment / Medio Ambiente</h3>
+  <table class="vocab-table">
+    <thead>
+      <tr>
+        <th>English</th>
+        <th>Español</th>
+        <th>Français</th>
+        <th>Niveau</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>Carbon footprint</td><td>Huella de carbono</td><td>Empreinte carbone</td><td><span class="badge badge-1">1ère</span></td></tr>
+      <tr><td>Renewable energy</td><td>Energía renovable</td><td>Énergie renouvelable</td><td><span class="badge badge-1">1ère</span></td></tr>
+      <tr><td>Biodiversity</td><td>Biodiversidad</td><td>Biodiversité</td><td><span class="badge badge-both">1ère &amp; T</span></td></tr>
+      <tr><td>Greenhouse effect</td><td>Efecto invernadero</td><td>Effet de serre</td><td><span class="badge badge-both">1ère &amp; T</span></td></tr>
+      <tr><td>Paris Agreement</td><td>Acuerdo de París</td><td>Accord de Paris</td><td><span class="badge badge-T">Terminale</span></td></tr>
+      <tr><td>Deforestation</td><td>Deforestación</td><td>Déforestation</td><td><span class="badge badge-1">1ère</span></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ════════════════════════════════════════════ DÉFINITIONS COMPLÈTES EN/ES -->
+<section id="definitions">
+  <h2><span class="emoji">🌐</span> Définitions Complètes EN → ES</h2>
+  <p style="font-size:0.9rem;color:var(--texte-doux);margin-bottom:20px;">Chaque notion est définie en anglais puis en espagnol — prêtes pour une utilisation directe en ETLV.</p>
+
+  <div class="notions-grid">
+
+    <div class="notion-card">
+      <div class="term-en">Free Trade</div>
+      <div class="term-es">Libre Comercio</div>
+      <div class="def-en"><strong>EN:</strong> A policy by which a government does not discriminate against imports or interfere with exports by applying tariffs, subsidies or quotas.</div>
+      <div class="def-es"><strong>ES:</strong> Política mediante la cual un gobierno no discrimina las importaciones ni interfiere en las exportaciones mediante aranceles, subsidios o cuotas.</div>
+      <div class="level-tags"><span class="badge badge-both">1ère &amp; T</span></div>
+    </div>
+
+    <div class="notion-card">
+      <div class="term-en">Monetary Policy</div>
+      <div class="term-es">Política Monetaria</div>
+      <div class="def-en"><strong>EN:</strong> Actions of a central bank to control the money supply and achieve macroeconomic goals such as price stability, full employment and growth.</div>
+      <div class="def-es"><strong>ES:</strong> Acciones de un banco central para controlar la oferta monetaria y lograr objetivos macroeconómicos como la estabilidad de precios, el pleno empleo y el crecimiento.</div>
+      <div class="level-tags"><span class="badge badge-T">Terminale</span></div>
+    </div>
+
+    <div class="notion-card">
+      <div class="term-en">Social Contract</div>
+      <div class="term-es">Contrato Social</div>
+      <div class="def-en"><strong>EN:</strong> An implicit agreement among the members of a society to cooperate for social benefits, forgoing some individual freedoms for the protection of the state (Rousseau, Locke, Hobbes).</div>
+      <div class="def-es"><strong>ES:</strong> Acuerdo implícito entre los miembros de una sociedad para cooperar en beneficio social, renunciando a ciertas libertades individuales a cambio de la protección del Estado.</div>
+      <div class="level-tags"><span class="badge badge-T">Terminale</span></div>
+    </div>
+
+    <div class="notion-card">
+      <div class="term-en">Opportunity Cost</div>
+      <div class="term-es">Coste de Oportunidad</div>
+      <div class="def-en"><strong>EN:</strong> The loss of potential gain from other alternatives when one alternative is chosen; the value of the next-best foregone option.</div>
+      <div class="def-es"><strong>ES:</strong> La pérdida de ganancia potencial de otras alternativas cuando se elige una; el valor de la siguiente mejor opción a la que se renuncia.</div>
+      <div class="level-tags"><span class="badge badge-1">1ère</span></div>
+    </div>
+
+    <div class="notion-card">
+      <div class="term-en">Comparative Advantage</div>
+      <div class="term-es">Ventaja Comparativa</div>
+      <div class="def-en"><strong>EN:</strong> The ability of an individual or group to carry out a particular economic activity more efficiently than another, as measured by the opportunity cost (Ricardo, 1817).</div>
+      <div class="def-es"><strong>ES:</strong> La capacidad de un individuo o grupo para realizar una actividad económica de forma más eficiente que otro, medida por el coste de oportunidad (Ricardo, 1817).</div>
+      <div class="level-tags"><span class="badge badge-T">Terminale</span></div>
+    </div>
+
+    <div class="notion-card">
+      <div class="term-en">Externality</div>
+      <div class="term-es">Externalidad</div>
+      <div class="def-en"><strong>EN:</strong> A cost or benefit caused by a producer that is not financially incurred or received by that producer; a side effect on third parties (e.g. pollution, education).</div>
+      <div class="def-es"><strong>ES:</strong> Un costo o beneficio causado por un productor que no es financieramente asumido ni recibido por ese productor; un efecto secundario sobre terceros.</div>
+      <div class="level-tags"><span class="badge badge-T">Terminale</span></div>
+    </div>
+
+    <div class="notion-card">
+      <div class="term-en">Populism</div>
+      <div class="term-es">Populismo</div>
+      <div class="def-en"><strong>EN:</strong> A political approach that appeals to ordinary people who feel their concerns are disregarded by established elite groups; often characterised by charismatic leadership and anti-establishment rhetoric.</div>
+      <div class="def-es"><strong>ES:</strong> Enfoque político que apela al pueblo ordinario que siente que sus preocupaciones son ignoradas por las élites; a menudo caracterizado por un liderazgo carismático y una retórica anti-establishment.</div>
+      <div class="level-tags"><span class="badge badge-T">Terminale</span></div>
+    </div>
+
+    <div class="notion-card">
+      <div class="term-en">Digital Economy</div>
+      <div class="term-es">Economía Digital</div>
+      <div class="def-en"><strong>EN:</strong> An economy based on digital computing technologies and the internet, encompassing e-commerce, digital finance, and data-driven business models.</div>
+      <div class="def-es"><strong>ES:</strong> Economía basada en tecnologías informáticas digitales e Internet, que abarca el comercio electrónico, las finanzas digitales y los modelos de negocio basados en datos.</div>
+      <div class="level-tags"><span class="badge badge-both">1ère &amp; T</span></div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════ PROGRAMME DIFFÉRENCIÉ -->
+<section id="programme">
+  <h2><span class="emoji">🎓</span> Programme Différencié — 1ère vs Terminale</h2>
+
+  <div class="programme-tabs">
+    <button class="tab-btn active-1" onclick="switchTab('premiere')">🟣 Programme 1ère</button>
+    <button class="tab-btn" onclick="switchTab('terminale')" id="btn-terminale">🔴 Programme Terminale</button>
+  </div>
+
+  <!-- 1ère -->
+  <div class="tab-content active" id="tab-premiere">
+    <h3>Thèmes et Objectifs — Première</h3>
+    <ul class="programme-list">
+      <li>
+        <strong>Theme 1 — Individual &amp; Society</strong><br/>
+        <em>L'individu et la société.</em> Students explore the relationship between personal identity and social structures. Key vocabulary: identity, community, social norms, peer pressure, conformity. <br/>
+        📌 Focus: <strong>describing social phenomena</strong>, using present tense, modals.
+      </li>
+      <li>
+        <strong>Theme 2 — The Economy &amp; Work</strong><br/>
+        <em>L'économie et le travail.</em> Introduction to basic economic concepts: supply &amp; demand, labour market, entrepreneurship, types of businesses (sole trader, partnership, corporation).<br/>
+        📌 Focus: <strong>data commentary</strong>, graphs, statistics. Passive voice.
+      </li>
+      <li>
+        <strong>Theme 3 — Environment &amp; Sustainable Development</strong><br/>
+        <em>L'environnement et le développement durable.</em> Carbon footprint, renewable energies, SDGs (Sustainable Development Goals), COP summits. <br/>
+        📌 Focus: <strong>cause &amp; effect</strong>, arguing for/against, future tenses.
+      </li>
+      <li>
+        <strong>Theme 4 — Science &amp; Technology</strong><br/>
+        <em>Science et technologie.</em> Digital revolution, AI basics, bioethics, medical breakthroughs, intellectual property. <br/>
+        📌 Focus: <strong>definition &amp; explanation</strong>, technical vocabulary, conditionals.
+      </li>
+      <li>
+        <strong>Theme 5 — Culture &amp; Heritage</strong><br/>
+        <em>Cultures et patrimoines.</em> Anglophone cultural diversity (UK, USA, AUS, India…), art, literature, pop culture. <br/>
+        📌 Focus: <strong>comparison</strong>, relative clauses, cultural analysis.
+      </li>
+      <li>
+        <strong>ETLV Skills — Compétences linguistiques</strong><br/>
+        Written comprehension · Oral interaction · Mediation (French ↔ English) · Reading academic texts · Writing structured paragraphs (PEEL method).
+      </li>
+    </ul>
+  </div>
+
+  <!-- Terminale -->
+  <div class="tab-content" id="tab-terminale">
+    <h3>Thèmes et Objectifs — Terminale</h3>
+    <ul class="programme-list">
+      <li class="term-item">
+        <strong>Theme 1 — Power, Governance &amp; Geopolitics</strong><br/>
+        <em>Pouvoir, gouvernance et géopolitique.</em> Democratic systems (presidential vs. parliamentary), sovereignty, international institutions (UN, WTO, EU), geopolitical conflicts.<br/>
+        📌 Focus: <strong>argumentation avancée</strong>, nuanced lexis, complex sentences, hedging language.
+      </li>
+      <li class="term-item">
+        <strong>Theme 2 — Macroeconomics &amp; Global Finance</strong><br/>
+        <em>Macroéconomie et finance mondiale.</em> GDP, monetary policy, fiscal policy, trade deficits, comparative advantage, financial crises (2008), cryptocurrency.<br/>
+        📌 Focus: <strong>analysing complex data</strong>, cause-effect chains, concession structures.
+      </li>
+      <li class="term-item">
+        <strong>Theme 3 — Social Justice &amp; Inequalities</strong><br/>
+        <em>Justice sociale et inégalités.</em> Gender gap, racial inequalities, class mobility, welfare systems, Universal Basic Income, discrimination and legislation.<br/>
+        📌 Focus: <strong>critical thinking</strong>, essay structure, cohesion devices, formal register.
+      </li>
+      <li class="term-item">
+        <strong>Theme 4 — Ethics &amp; Technology</strong><br/>
+        <em>Éthique et technologie.</em> Artificial intelligence dilemmas, surveillance capitalism, data privacy (GDPR), biotechnology, transhumanism.<br/>
+        📌 Focus: <strong>philosophical register</strong>, hypothetical reasoning, conditional sentences type 2 &amp; 3.
+      </li>
+      <li class="term-item">
+        <strong>Theme 5 — Globalisation &amp; Identity</strong><br/>
+        <em>Mondialisation et identité.</em> Cultural imperialism, diaspora, nationalism vs cosmopolitanism, soft power, media &amp; propaganda.<br/>
+        📌 Focus: <strong>synthesis of multiple documents</strong>, mediation tasks, complex lexical fields.
+      </li>
+      <li class="term-item">
+        <strong>BAC Oral &amp; Écrit — Stratégies</strong><br/>
+        Synthèse de documents · Essai argumentatif · Prise de parole en continu · Interaction orale · Mediation (résumé, reformulation, traduction partielle).
+      </li>
+    </ul>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════ MNÉMOTECHNIQUES -->
+<section id="mnemo">
+  <h2><span class="emoji">🧠</span> Moyens Mnémotechniques</h2>
+  <p style="font-size:0.9rem;color:var(--texte-doux);margin-bottom:20px;">Astuces mémoire testées en classe pour ne plus jamais oublier les notions clés !</p>
+
+  <div class="mnemo-grid">
+
+    <div class="mnemo-card">
+      <div class="icon">🌍</div>
+      <div class="mnemo-term">Globalisation</div>
+      <div class="mnemo-trick">
+        Retiens <strong>"GATE"</strong> :<br/>
+        <strong>G</strong>oods · <strong>A</strong>ids · <strong>T</strong>rade · <strong>E</strong>migration<br/>
+        Les 4 flux de la mondialisation : biens, aides, commerce, migrations.
+      </div>
+    </div>
+
+    <div class="mnemo-card">
+      <div class="icon">🏛️</div>
+      <div class="mnemo-term">Democracy</div>
+      <div class="mnemo-trick">
+        Etymologie grecque : <strong>Demos</strong> (peuple) + <strong>Kratos</strong> (pouvoir).<br/>
+        "Le <strong>D</strong>roit <strong>E</strong>st <strong>M</strong>ien <strong>O</strong>ccupe <strong>C</strong>haque <strong>R</strong>ègne <strong>A</strong>uthentic" = <strong>DEMOCRA</strong>cy.
+      </div>
+    </div>
+
+    <div class="mnemo-card">
+      <div class="icon">💰</div>
+      <div class="mnemo-term">Supply &amp; Demand</div>
+      <div class="mnemo-trick">
+        Rappelle-toi : <strong>"Les prix MONTENT quand l'offre TOMBE"</strong>.<br/>
+        ↑ Demande + ↓ Offre = ↑ Prix. Imagine une enchère : plus c'est rare, plus c'est cher !
+      </div>
+    </div>
+
+    <div class="mnemo-card">
+      <div class="icon">🌱</div>
+      <div class="mnemo-term">Sustainable Dev.</div>
+      <div class="mnemo-trick">
+        Les <strong>3 P</strong> : <strong>P</strong>eople · <strong>P</strong>lanet · <strong>P</strong>rofit.<br/>
+        Ou encore : <strong>"Ne PAS tuer la planète pour les prochains"</strong> = Brundtland 1987 en une phrase.
+      </div>
+    </div>
+
+    <div class="mnemo-card">
+      <div class="icon">⚖️</div>
+      <div class="mnemo-term">Opportunity Cost</div>
+      <div class="mnemo-trick">
+        Imagine : tu choisis pizza 🍕 au lieu de burger 🍔.<br/>
+        Le <strong>coût d'opportunité</strong> = la valeur du burger que tu n'as PAS mangé. Ce que tu <em>rates</em>, pas ce que tu paies !
+      </div>
+    </div>
+
+    <div class="mnemo-card">
+      <div class="icon">🏦</div>
+      <div class="mnemo-term">Inflation</div>
+      <div class="mnemo-trick">
+        <strong>IN-FLA-TION</strong> = <strong>"Il Nécessite Fric Là À Temps"</strong>.<br/>
+        Ou : ton argent <em>gonfle en volume mais rapetisse en valeur</em>. Comme un ballon : plus d'air = moins dense !
+      </div>
+    </div>
+
+    <div class="mnemo-card">
+      <div class="icon">🤝</div>
+      <div class="mnemo-term">Comparative Advantage</div>
+      <div class="mnemo-trick">
+        <strong>Ricardo :</strong> "Fais ce que tu fais <em>relativement mieux</em>, pas absolument mieux."<br/>
+        Exemple : même si tu cuisines mieux ET codes mieux, spécialise-toi là où tu <strong>perds le moins</strong> à changer d'activité.
+      </div>
+    </div>
+
+    <div class="mnemo-card">
+      <div class="icon">🧩</div>
+      <div class="mnemo-term">Externality</div>
+      <div class="mnemo-trick">
+        <strong>EXTERNE</strong> = qui ne concerne pas directement les 2 parties du marché.<br/>
+        Négatif 🔴 : fumée d'usine. Positif 🟢 : école qui forme de meilleurs voisins. Souviens-toi : <em>"effets de bord"</em>.
+      </div>
+    </div>
+
+    <div class="mnemo-card">
+      <div class="icon">🗳️</div>
+      <div class="mnemo-term">Checks &amp; Balances</div>
+      <div class="mnemo-trick">
+        Imagine <strong>3 juges</strong> qui se surveillent mutuellement 👁️👁️👁️.<br/>
+        Exécutif · Législatif · Judiciaire. <strong>"Personne ne mange seul le gâteau du pouvoir."</strong>
+      </div>
+    </div>
+
+    <div class="mnemo-card">
+      <div class="icon">🌊</div>
+      <div class="mnemo-term">Migration</div>
+      <div class="mnemo-trick">
+        Les <strong>4 F</strong> du migrant : <strong>F</strong>uite · <strong>F</strong>amille · <strong>F</strong>ortune · <strong>F</strong>utur.<br/>
+        (peur, regroupement, économique, études). Toute migration répond à l'un ou plusieurs de ces facteurs.
+      </div>
+    </div>
+
+    <div class="mnemo-card">
+      <div class="icon">📜</div>
+      <div class="mnemo-term">Human Rights (UDHR)</div>
+      <div class="mnemo-trick">
+        <strong>1948</strong> → <strong>"1 an après la guerre froide s'installe"</strong>.<br/>
+        Les 30 articles : retiens <strong>LIVE</strong> = <strong>L</strong>ife · <strong>I</strong>nequality no more · <strong>V</strong>oice · <strong>E</strong>ducation. Les 4 droits fondateurs.
+      </div>
+    </div>
+
+    <div class="mnemo-card">
+      <div class="icon">🔥</div>
+      <div class="mnemo-term">Greenhouse Effect</div>
+      <div class="mnemo-trick">
+        Imagine une <strong>couverture autour de la Terre</strong> 🌍🛏️.<br/>
+        CO₂ = fils de la couverture. Plus tu brûles des fossiles, plus la couverture s'épaissit, plus la Terre transpire !
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════ PRATIQUE ETLV -->
+<section id="etlv">
+  <h2><span class="emoji">✍️</span> Pratique ETLV — Phrases &amp; Structures</h2>
+
+  <h3>Structures d'argumentation (Argument Starters)</h3>
+
+  <div class="etlv-phrase">
+    <div class="ph-label">🟣 Introduire un argument</div>
+    <p>It can be argued that… / One might suggest that… / Evidence indicates that… / According to recent data…</p>
+  </div>
+  <div class="etlv-phrase">
+    <div class="ph-label">🔴 Concéder &amp; nuancer</div>
+    <p>Although it is true that…, nevertheless… / While some argue that…, others contend… / Despite the fact that…, it remains clear that…</p>
+  </div>
+  <div class="etlv-phrase">
+    <div class="ph-label">🟣 Conclure</div>
+    <p>To sum up… / All things considered… / In the final analysis… / It is therefore evident that…</p>
+  </div>
+
+  <h3>Médiation — Reformulation FR ↔ EN</h3>
+  <table class="vocab-table">
+    <thead>
+      <tr><th>Français (source)</th><th>English (cible)</th><th>Español (bonus)</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>La mondialisation creuse les inégalités.</td><td>Globalisation widens the gap between rich and poor.</td><td>La globalización amplía la brecha entre ricos y pobres.</td></tr>
+      <tr><td>Les énergies renouvelables sont indispensables.</td><td>Renewable energies are an absolute necessity.</td><td>Las energías renovables son absolutamente necesarias.</td></tr>
+      <tr><td>Le chômage touche surtout les jeunes.</td><td>Unemployment disproportionately affects young people.</td><td>El desempleo afecta desproporcionadamente a los jóvenes.</td></tr>
+      <tr><td>La démocratie est menacée par le populisme.</td><td>Democracy is under threat from populist movements.</td><td>La democracia está amenazada por los movimientos populistas.</td></tr>
+      <tr><td>Le numérique transforme le marché du travail.</td><td>The digital revolution is reshaping the labour market.</td><td>La revolución digital está transformando el mercado laboral.</td></tr>
+      <tr><td>L'accord de Paris fixe des objectifs climatiques.</td><td>The Paris Agreement sets binding climate targets.</td><td>El Acuerdo de París establece objetivos climáticos vinculantes.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Méthode PEEL — Structure de Paragraphe</h3>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:10px;">
+    <div style="background:rgba(192,132,184,0.15);border-radius:12px;padding:16px;border:1.5px solid rgba(155,89,160,0.3);">
+      <div style="font-family:'Montserrat',sans-serif;font-size:2rem;font-weight:900;color:var(--bordeaux-fonce);">P</div>
+      <div style="font-weight:700;color:var(--bordeaux-fonce);">Point</div>
+      <div style="font-size:0.85rem;color:var(--texte-doux);margin-top:4px;">State your main argument clearly.</div>
+    </div>
+    <div style="background:rgba(155,89,160,0.15);border-radius:12px;padding:16px;border:1.5px solid rgba(155,89,160,0.3);">
+      <div style="font-family:'Montserrat',sans-serif;font-size:2rem;font-weight:900;color:var(--bordeaux-fonce);">E</div>
+      <div style="font-weight:700;color:var(--bordeaux-fonce);">Evidence</div>
+      <div style="font-size:0.85rem;color:var(--texte-doux);margin-top:4px;">Provide statistics, examples, quotes.</div>
+    </div>
+    <div style="background:rgba(123,31,69,0.13);border-radius:12px;padding:16px;border:1.5px solid rgba(155,89,160,0.3);">
+      <div style="font-family:'Montserrat',sans-serif;font-size:2rem;font-weight:900;color:var(--bordeaux-fonce);">E</div>
+      <div style="font-weight:700;color:var(--bordeaux-fonce);">Explain</div>
+      <div style="font-size:0.85rem;color:var(--texte-doux);margin-top:4px;">Analyse how the evidence supports your point.</div>
+    </div>
+    <div style="background:rgba(74,14,40,0.12);border-radius:12px;padding:16px;border:1.5px solid rgba(155,89,160,0.3);">
+      <div style="font-family:'Montserrat',sans-serif;font-size:2rem;font-weight:900;color:var(--bordeaux-fonce);">L</div>
+      <div style="font-weight:700;color:var(--bordeaux-fonce);">Link</div>
+      <div style="font-size:0.85rem;color:var(--texte-doux);margin-top:4px;">Connect back to the essay question / thesis.</div>
+    </div>
+  </div>
+
+  <h3>Connecteurs Logiques — Linking Words</h3>
+  <table class="vocab-table">
+    <thead>
+      <tr><th>Fonction</th><th>English</th><th>Español</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Addition</td><td>Furthermore, Moreover, In addition, Besides</td><td>Además, Por otro lado</td></tr>
+      <tr><td>Contraste</td><td>However, Nevertheless, Yet, On the contrary</td><td>Sin embargo, No obstante, Al contrario</td></tr>
+      <tr><td>Cause</td><td>Because, Since, As, Due to, Owing to</td><td>Porque, Debido a, Ya que</td></tr>
+      <tr><td>Conséquence</td><td>Therefore, Thus, Hence, As a result, Consequently</td><td>Por lo tanto, Por consiguiente, En consecuencia</td></tr>
+      <tr><td>Illustration</td><td>For instance, For example, Such as, Namely</td><td>Por ejemplo, Como es el caso de</td></tr>
+      <tr><td>Concession</td><td>Although, Even though, Despite, In spite of</td><td>Aunque, A pesar de, Si bien</td></tr>
+      <tr><td>Conclusion</td><td>In conclusion, To sum up, Ultimately, All in all</td><td>En conclusión, En resumen, En definitiva</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Exemple de Paragraphe PEEL complet</h3>
+  <div class="etlv-phrase">
+    <div class="ph-label">📝 Exemple — Inégalités et Mondialisation (niveau Terminale)</div>
+    <p>
+      <strong>[Point]</strong> Globalisation has dramatically widened socioeconomic inequalities both between and within nations.
+      <strong>[Evidence]</strong> According to Oxfam (2023), the world's ten wealthiest individuals doubled their fortunes during the COVID-19 pandemic, while the income of 99% of humanity fell.
+      <strong>[Explain]</strong> This paradox illustrates how open markets tend to favour capital owners and multinational corporations over low-skilled workers, exacerbating the wealth gap.
+      <strong>[Link]</strong> Consequently, unchecked globalisation risks undermining the very democratic foundations it is purported to promote.
+    </p>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <p>🌸 Guide ETLV Anglais — DNL · Notions · Définitions EN/ES · Programme 1ère &amp; Terminale · Mnémotechniques 🌸</p>
+  <p style="margin-top:6px;">Créé pour l'usage pédagogique · Tous droits réservés</p>
+</footer>
+
+<script>
+  // ── Onglets programme ──
+  function switchTab(tab) {
+    document.getElementById('tab-premiere').classList.remove('active');
+    document.getElementById('tab-terminale').classList.remove('active');
+    document.getElementById('tab-' + tab).classList.add('active');
+
+    const b1 = document.querySelector('.tab-btn:first-child');
+    const b2 = document.getElementById('btn-terminale');
+    if (tab === 'premiere') {
+      b1.className = 'tab-btn active-1';
+      b2.className = 'tab-btn';
+    } else {
+      b1.className = 'tab-btn';
+      b2.className = 'tab-btn active-T';
+    }
+  }
+
+  // ── Animation au scroll ──
+  const sections = document.querySelectorAll('section');
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.style.opacity = '1';
+        e.target.style.transform = 'translateY(0)';
+      }
+    });
+  }, { threshold: 0.08 });
+
+  sections.forEach(s => {
+    s.style.opacity = '0';
+    s.style.transform = 'translateY(30px)';
+    s.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+    observer.observe(s);
+  });
+
+  // ── Smooth scroll nav ──
+  document.querySelectorAll('nav a').forEach(a => {
+    a.addEventListener('click', e => {
+      e.preventDefault();
+      document.querySelector(a.getAttribute('href')).scrollIntoView({ behavior: 'smooth' });
+    });
+  });
+</script>
+</body>
+</html>
